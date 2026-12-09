@@ -61,7 +61,11 @@ final class SitePresenter
                 new SiteTheme($this->colorPrimary()),
                 trim((string) aiya_core_opt('frontend', 'seo_keywords', '')),
                 trim((string) aiya_core_opt('frontend', 'seo_description', '')),
-                trim((string) aiya_core_opt('frontend', 'ga_measurement_id', ''))
+                trim((string) aiya_core_opt('frontend', 'ga_measurement_id', '')),
+                // The notice HTML was kses-sanitized at save time; the read
+                // side re-runs the whitelist as defense in depth against a
+                // hand-edited or legacy option value.
+                trim(wp_kses_post((string) aiya_core_opt('frontend', 'post_notice', '')))
             ),
             $this->footer(),
             $this->blocks->all()

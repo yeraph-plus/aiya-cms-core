@@ -12,7 +12,9 @@ namespace Aiya\Core\Api\Contract;
  * placeholder image, the brand color that drives the front end's
  * palette, and the site-level SEO/analytics head values (keywords, meta
  * description, the Google Analytics measurement id — the front end
- * renders the snippet). Empty strings mean "not configured".
+ * renders the snippet), and the rich site notice shown at the bottom of
+ * the detail pages (`postNotice`, already kses-sanitized; empty string
+ * hides it). Empty strings mean "not configured".
  */
 final class SiteDefaults
 {
@@ -24,6 +26,7 @@ final class SiteDefaults
         public readonly string $seoKeywords = '',
         public readonly string $seoDescription = '',
         public readonly string $gaId = '',
+        public readonly string $postNotice = '',
     ) {
     }
 
@@ -38,6 +41,7 @@ final class SiteDefaults
             'seoKeywords' => $this->seoKeywords,
             'seoDescription' => $this->seoDescription,
             'gaId' => $this->gaId,
+            'postNotice' => $this->postNotice,
         ];
     }
 }

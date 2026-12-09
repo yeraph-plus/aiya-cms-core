@@ -217,6 +217,19 @@ final class FrontendModule implements Module
                     'default' => '',
                 ],
                 [
+                    'id' => 'heading_notice',
+                    'type' => 'heading',
+                    'label' => __('Site notice', 'aiya-core'),
+                    'level' => '2',
+                ],
+                [
+                    'id' => 'post_notice',
+                    'type' => 'tinymce',
+                    'label' => __('Detail page notice', 'aiya-core'),
+                    'description' => __('Rich notice shown at the end of the article body on the post, resource and page detail pages — e.g. copyright or reposting rules, rendered under a divider mark. Full formatting is allowed; unsafe markup is stripped on save and again before the front end renders it. Leave empty to hide the notice.', 'aiya-core'),
+                    'default' => '',
+                ],
+                [
                     'id' => 'heading_compliance',
                     'type' => 'heading',
                     'label' => __('Compliance footer', 'aiya-core'),

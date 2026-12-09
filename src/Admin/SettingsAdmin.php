@@ -60,6 +60,12 @@ final class SettingsAdmin implements Module
         if (isset($types['media'])) {
             wp_enqueue_media();
         }
+        if (isset($types['tinymce'])) {
+            // wp_editor() fields need the editor package; core enqueues it on
+            // post screens only, so a settings page carrying a tinymce field
+            // must ask for it here or the visual toolbar never loads.
+            wp_enqueue_editor();
+        }
         if (isset($types['code'])) {
             foreach ($this->codeMimes($page->fields()) as $mime) {
                 $editorSettings = wp_enqueue_code_editor(['type' => $mime]);
