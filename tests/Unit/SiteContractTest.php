@@ -30,7 +30,7 @@ final class SiteContractTest extends TestCase
             new Image('https://cdn.example.test/banner.webp', 'AIYA', 1920, 320),
             true,
             new SiteComments(true, 2, true, true, true, 5, false, 20, 'newest', 'asc', true),
-            new SiteDefaults('dark', null, null, new SiteTheme('#E94F69'), '关键词1, 关键词2', '站点描述', 'G-TEST123', '<p>转载请注明出处。</p>'),
+            new SiteDefaults('dark', null, null, new SiteTheme('#E94F69'), '关键词1, 关键词2', '站点描述', 'G-TEST123', '<p>转载请注明出处。</p>', '<p>仅供学习交流。</p>'),
             new SiteFooter([new BeianLink('京ICP备2026000001号-1', 'https://beian.miit.gov.cn/', 'shield', '')], true),
             new SiteBlocks(
                 [new MenuItem(1, '文章', '/posts/', 'self', 'file-text', [])],
@@ -69,7 +69,7 @@ final class SiteContractTest extends TestCase
             'commentOrder' => 'asc',
             'commentRegistration' => true,
         ], $shape['comments']);
-        self::assertSame(['colorMode' => 'dark', 'thumb' => null, 'emptyImage' => null, 'theme' => ['primary' => '#E94F69'], 'seoKeywords' => '关键词1, 关键词2', 'seoDescription' => '站点描述', 'gaId' => 'G-TEST123', 'postNotice' => '<p>转载请注明出处。</p>'], $shape['defaults']);
+        self::assertSame(['colorMode' => 'dark', 'thumb' => null, 'emptyImage' => null, 'theme' => ['primary' => '#E94F69'], 'seoKeywords' => '关键词1, 关键词2', 'seoDescription' => '站点描述', 'gaId' => 'G-TEST123', 'postNotice' => '<p>转载请注明出处。</p>', 'resourceNotice' => '<p>仅供学习交流。</p>'], $shape['defaults']);
         self::assertSame([
             'links' => [
                 ['label' => '京ICP备2026000001号-1', 'url' => 'https://beian.miit.gov.cn/', 'icon' => 'shield', 'iconUrl' => ''],
@@ -106,7 +106,7 @@ final class SiteContractTest extends TestCase
         self::assertNull($shape['favicon']);
         self::assertNull($shape['banner']);
         self::assertFalse($shape['registrationOpen']);
-        self::assertSame(['colorMode' => 'system', 'thumb' => null, 'emptyImage' => null, 'theme' => ['primary' => '#E94F69'], 'seoKeywords' => '', 'seoDescription' => '', 'gaId' => '', 'postNotice' => ''], $shape['defaults']);
+        self::assertSame(['colorMode' => 'system', 'thumb' => null, 'emptyImage' => null, 'theme' => ['primary' => '#E94F69'], 'seoKeywords' => '', 'seoDescription' => '', 'gaId' => '', 'postNotice' => '', 'resourceNotice' => ''], $shape['defaults']);
         self::assertSame(['links' => [], 'hitokoto' => false], $shape['footer']);
     }
 }

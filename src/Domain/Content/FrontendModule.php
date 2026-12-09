@@ -225,8 +225,15 @@ final class FrontendModule implements Module
                 [
                     'id' => 'post_notice',
                     'type' => 'tinymce',
-                    'label' => __('Detail page notice', 'aiya-core'),
-                    'description' => __('Rich notice shown at the end of the article body on the post, resource and page detail pages — e.g. copyright or reposting rules, rendered under a divider mark. Full formatting is allowed; unsafe markup is stripped on save and again before the front end renders it. Leave empty to hide the notice.', 'aiya-core'),
+                    'label' => __('Post page notice', 'aiya-core'),
+                    'description' => __('Rich notice shown at the end of the article body on the post and page detail pages — e.g. copyright or reposting rules, rendered under a divider mark. Full formatting is allowed; unsafe markup is stripped on save and again before the front end renders it. Leave empty to hide the notice.', 'aiya-core'),
+                    'default' => '',
+                ],
+                [
+                    'id' => 'resource_notice',
+                    'type' => 'tinymce',
+                    'label' => __('Resource page notice', 'aiya-core'),
+                    'description' => __('Rich notice shown at the end of the article body on the resource detail pages — e.g. usage rules or extraction-code notes, rendered under the same divider mark. Full formatting is allowed; unsafe markup is stripped on save and again before the front end renders it. Leave empty to hide the notice.', 'aiya-core'),
                     'default' => '',
                 ],
                 [

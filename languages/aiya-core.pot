@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-3.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: AIYA CMS - Headless Core 0.136.0\n"
+"Project-Id-Version: AIYA CMS - Headless Core 0.137.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aiya-pot2\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T09:31:08+00:00\n"
+"POT-Creation-Date: 2026-12-09T10:18:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aiya-core\n"
@@ -2925,7 +2925,7 @@ msgstr ""
 
 #: src/Domain/Blocks/BlocksModule.php:127
 #: src/Domain/Blocks/BlocksModule.php:199
-#: src/Domain/Content/FrontendModule.php:267
+#: src/Domain/Content/FrontendModule.php:274
 #: src/Domain/Content/TermExtrasModule.php:59
 msgid "Icon"
 msgstr ""
@@ -2947,7 +2947,7 @@ msgid "New window"
 msgstr ""
 
 #: src/Domain/Blocks/BlocksModule.php:159
-#: src/Domain/Content/FrontendModule.php:261
+#: src/Domain/Content/FrontendModule.php:268
 msgid "Link"
 msgstr ""
 
@@ -3212,55 +3212,63 @@ msgid "Site notice"
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:228
-msgid "Detail page notice"
+msgid "Post page notice"
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:229
-msgid "Rich notice shown at the end of the article body on the post, resource and page detail pages — e.g. copyright or reposting rules, rendered under a divider mark. Full formatting is allowed; unsafe markup is stripped on save and again before the front end renders it. Leave empty to hide the notice."
+msgid "Rich notice shown at the end of the article body on the post and page detail pages — e.g. copyright or reposting rules, rendered under a divider mark. Full formatting is allowed; unsafe markup is stripped on save and again before the front end renders it. Leave empty to hide the notice."
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:235
-msgid "Compliance footer"
+msgid "Resource page notice"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:241
-msgid "Footer hitokoto"
+#: src/Domain/Content/FrontendModule.php:236
+msgid "Rich notice shown at the end of the article body on the resource detail pages — e.g. usage rules or extraction-code notes, rendered under the same divider mark. Full formatting is allowed; unsafe markup is stripped on save and again before the front end renders it. Leave empty to hide the notice."
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:242
-msgid "Show a random one-liner quote as the footer sign-off."
+msgid "Compliance footer"
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:248
-msgid "Compliance links"
+msgid "Footer hitokoto"
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:249
-msgid "One row per filing shown in the footer, e.g. ICP or public security."
+msgid "Show a random one-liner quote as the footer sign-off."
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:255
+msgid "Compliance links"
+msgstr ""
+
+#: src/Domain/Content/FrontendModule.php:256
+msgid "One row per filing shown in the footer, e.g. ICP or public security."
+msgstr ""
+
+#: src/Domain/Content/FrontendModule.php:262
 #: src/Modules/MediaModule.php:260
 msgid "Text"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:270
+#: src/Domain/Content/FrontendModule.php:277
 msgid "Shield (ICP)"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:271
+#: src/Domain/Content/FrontendModule.php:278
 msgid "Police badge"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:272
+#: src/Domain/Content/FrontendModule.php:279
 msgid "Custom image"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:278
+#: src/Domain/Content/FrontendModule.php:285
 msgid "Custom icon URL"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:279
+#: src/Domain/Content/FrontendModule.php:286
 msgid "Used when the icon template is set to custom."
 msgstr ""
 

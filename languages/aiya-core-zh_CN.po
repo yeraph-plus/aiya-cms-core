@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-10-27T03:08:09+00:00\n"
-"PO-Revision-Date: 2026-12-09T09:31:08+00:00\n"
+"PO-Revision-Date: 2026-12-09T10:18:19+00:00\n"
 "Language: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -2913,7 +2913,7 @@ msgstr "前台路径（/posts/）或外部 URL；留空回退到首页路径。"
 
 #: src/Domain/Blocks/BlocksModule.php:127
 #: src/Domain/Blocks/BlocksModule.php:199
-#: src/Domain/Content/FrontendModule.php:267
+#: src/Domain/Content/FrontendModule.php:274
 #: src/Domain/Content/TermExtrasModule.php:59
 msgid "Icon"
 msgstr "图标"
@@ -2935,7 +2935,7 @@ msgid "New window"
 msgstr "新窗口"
 
 #: src/Domain/Blocks/BlocksModule.php:159
-#: src/Domain/Content/FrontendModule.php:261
+#: src/Domain/Content/FrontendModule.php:268
 msgid "Link"
 msgstr "链接"
 
@@ -3200,55 +3200,63 @@ msgid "Site notice"
 msgstr "站点提示"
 
 #: src/Domain/Content/FrontendModule.php:228
-msgid "Detail page notice"
-msgstr "正文页提示"
+msgid "Post page notice"
+msgstr "文章页提示"
 
 #: src/Domain/Content/FrontendModule.php:229
-msgid "Rich notice shown at the end of the article body on the post, resource and page detail pages — e.g. copyright or reposting rules, rendered under a divider mark. Full formatting is allowed; unsafe markup is stripped on save and again before the front end renders it. Leave empty to hide the notice."
-msgstr "在文章、资源与独立页详情页的正文结尾处展示的富文本提示（如版权或转载声明），渲染为分隔线标记下方的说明文本。支持完整 HTML 格式；不安全标记会在保存时与前端渲染前双重滤除。留空则不显示。"
+msgid "Rich notice shown at the end of the article body on the post and page detail pages — e.g. copyright or reposting rules, rendered under a divider mark. Full formatting is allowed; unsafe markup is stripped on save and again before the front end renders it. Leave empty to hide the notice."
+msgstr "显示在文章与独立页详情页正文结尾的富文本提示，如版权或转载规则，渲染于分隔线标记下方。支持完整格式；不安全标记会在保存时与前端渲染前被滤除。留空则不显示提示。"
 
 #: src/Domain/Content/FrontendModule.php:235
+msgid "Resource page notice"
+msgstr "资源页提示"
+
+#: src/Domain/Content/FrontendModule.php:236
+msgid "Rich notice shown at the end of the article body on the resource detail pages — e.g. usage rules or extraction-code notes, rendered under the same divider mark. Full formatting is allowed; unsafe markup is stripped on save and again before the front end renders it. Leave empty to hide the notice."
+msgstr "显示在资源详情页正文结尾的富文本提示，如使用规则或提取码说明，渲染于同样的分隔线标记下方。支持完整格式；不安全标记会在保存时与前端渲染前被滤除。留空则不显示提示。"
+
+#: src/Domain/Content/FrontendModule.php:242
 msgid "Compliance footer"
 msgstr "合规页脚"
 
-#: src/Domain/Content/FrontendModule.php:241
+#: src/Domain/Content/FrontendModule.php:248
 msgid "Footer hitokoto"
 msgstr "页脚一言"
 
-#: src/Domain/Content/FrontendModule.php:242
+#: src/Domain/Content/FrontendModule.php:249
 msgid "Show a random one-liner quote as the footer sign-off."
 msgstr "在页脚落款处显示一条随机一言。"
 
-#: src/Domain/Content/FrontendModule.php:248
+#: src/Domain/Content/FrontendModule.php:255
 msgid "Compliance links"
 msgstr "合规备案链接"
 
-#: src/Domain/Content/FrontendModule.php:249
+#: src/Domain/Content/FrontendModule.php:256
 msgid "One row per filing shown in the footer, e.g. ICP or public security."
 msgstr "页脚展示的备案信息，每行一条，如 ICP 或公安备案。"
 
-#: src/Domain/Content/FrontendModule.php:255
+#: src/Domain/Content/FrontendModule.php:262
 #: src/Modules/MediaModule.php:260
 msgid "Text"
 msgstr "文字"
 
-#: src/Domain/Content/FrontendModule.php:270
+#: src/Domain/Content/FrontendModule.php:277
 msgid "Shield (ICP)"
 msgstr "盾牌（ICP）"
 
-#: src/Domain/Content/FrontendModule.php:271
+#: src/Domain/Content/FrontendModule.php:278
 msgid "Police badge"
 msgstr "公安徽标"
 
-#: src/Domain/Content/FrontendModule.php:272
+#: src/Domain/Content/FrontendModule.php:279
 msgid "Custom image"
 msgstr "自定义图片"
 
-#: src/Domain/Content/FrontendModule.php:278
+#: src/Domain/Content/FrontendModule.php:285
 msgid "Custom icon URL"
 msgstr "自定义图标地址"
 
-#: src/Domain/Content/FrontendModule.php:279
+#: src/Domain/Content/FrontendModule.php:286
 msgid "Used when the icon template is set to custom."
 msgstr "图标模板选择自定义时使用。"
 
