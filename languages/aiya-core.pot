@@ -3,13 +3,13 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: AIYA CMS - Headless Core 0.136.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aiya-core\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aiya-pot2\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-13T21:07:38+00:00\n"
+"POT-Creation-Date: 2026-12-09T09:31:08+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aiya-core\n"
@@ -868,7 +868,7 @@ msgid "General"
 msgstr ""
 
 #: src/Admin/FieldRenderer.php:215
-#: src/Admin/SettingsAdmin.php:84
+#: src/Admin/SettingsAdmin.php:90
 msgid "Select media"
 msgstr ""
 
@@ -1549,18 +1549,18 @@ msgstr[1] ""
 
 #: src/Admin/PostTypeSwitchBulkAction.php:101
 #: src/Domain/Blocks/BlocksModule.php:208
-#: src/Domain/Content/ContentManagementModule.php:111
+#: src/Domain/Content/ContentManagementModule.php:121
 msgid "Posts"
 msgstr ""
 
 #: src/Admin/PostTypeSwitchBulkAction.php:102
-#: src/Domain/Content/ContentManagementModule.php:112
+#: src/Domain/Content/ContentManagementModule.php:122
 msgid "Pages"
 msgstr ""
 
 #: src/Admin/PostTypeSwitchBulkAction.php:103
 #: src/Domain/Blocks/BlocksModule.php:209
-#: src/Domain/Content/ContentManagementModule.php:113
+#: src/Domain/Content/ContentManagementModule.php:123
 msgid "Resources"
 msgstr ""
 
@@ -2220,42 +2220,42 @@ msgstr ""
 msgid "You are not allowed to reset the opcode cache."
 msgstr ""
 
-#: src/Admin/SettingsAdmin.php:98
+#: src/Admin/SettingsAdmin.php:104
 msgid "Unknown settings page."
 msgstr ""
 
-#: src/Admin/SettingsAdmin.php:101
+#: src/Admin/SettingsAdmin.php:107
 msgid "You are not allowed to update these settings."
 msgstr ""
 
-#: src/Admin/SettingsAdmin.php:260
-#: src/Admin/SettingsAdmin.php:305
+#: src/Admin/SettingsAdmin.php:266
+#: src/Admin/SettingsAdmin.php:311
 msgid "You are not allowed to view these settings."
 msgstr ""
 
-#: src/Admin/SettingsAdmin.php:313
+#: src/Admin/SettingsAdmin.php:319
 msgid "Settings saved."
 msgstr ""
 
-#: src/Admin/SettingsAdmin.php:315
+#: src/Admin/SettingsAdmin.php:321
 msgid "Settings reset."
 msgstr ""
 
-#: src/Admin/SettingsAdmin.php:318
+#: src/Admin/SettingsAdmin.php:324
 msgid "Unable to save settings."
 msgstr ""
 
-#: src/Admin/SettingsAdmin.php:328
+#: src/Admin/SettingsAdmin.php:334
 #: src/Admin/UiSamplePage.php:224
 #: src/Admin/UiSamplePage.php:302
 msgid "Save changes"
 msgstr ""
 
-#: src/Admin/SettingsAdmin.php:329
+#: src/Admin/SettingsAdmin.php:335
 msgid "Reset all settings on this page?"
 msgstr ""
 
-#: src/Admin/SettingsAdmin.php:329
+#: src/Admin/SettingsAdmin.php:335
 msgid "Reset"
 msgstr ""
 
@@ -2768,7 +2768,7 @@ msgstr ""
 #: src/Api/Rest/ContentController.php:400
 #: src/Api/Rest/ContentController.php:439
 #: src/Api/Rest/ContentController.php:475
-#: src/Domain/FileServe/DownloadService.php:106
+#: src/Domain/FileServe/DownloadService.php:118
 #: src/Domain/FileServe/FileService.php:51
 msgid "Content not found."
 msgstr ""
@@ -2871,7 +2871,7 @@ msgstr ""
 msgid "This email address is already registered."
 msgstr ""
 
-#: src/Api/Rest/UserController.php:384
+#: src/Api/Rest/UserController.php:388
 msgid "No avatar image was uploaded."
 msgstr ""
 
@@ -2925,7 +2925,7 @@ msgstr ""
 
 #: src/Domain/Blocks/BlocksModule.php:127
 #: src/Domain/Blocks/BlocksModule.php:199
-#: src/Domain/Content/FrontendModule.php:254
+#: src/Domain/Content/FrontendModule.php:267
 #: src/Domain/Content/TermExtrasModule.php:59
 msgid "Icon"
 msgstr ""
@@ -2947,7 +2947,7 @@ msgid "New window"
 msgstr ""
 
 #: src/Domain/Blocks/BlocksModule.php:159
-#: src/Domain/Content/FrontendModule.php:248
+#: src/Domain/Content/FrontendModule.php:261
 msgid "Link"
 msgstr ""
 
@@ -3003,46 +3003,54 @@ msgstr ""
 msgid "Optional override for the heading row's link; empty derives the type's own archive path (with the chosen categories)."
 msgstr ""
 
-#: src/Domain/Content/ContentManagementModule.php:71
+#: src/Domain/Content/ContentManagementModule.php:72
 msgid "Retention policy"
 msgstr ""
 
-#: src/Domain/Content/ContentManagementModule.php:77
+#: src/Domain/Content/ContentManagementModule.php:78
 msgid "Notification retention (days)"
 msgstr ""
 
-#: src/Domain/Content/ContentManagementModule.php:78
+#: src/Domain/Content/ContentManagementModule.php:79
 msgid "A daily cleanup removes stored notifications older than this many days."
 msgstr ""
 
-#: src/Domain/Content/ContentManagementModule.php:86
+#: src/Domain/Content/ContentManagementModule.php:87
 msgid "Ledger retention (days)"
 msgstr ""
 
-#: src/Domain/Content/ContentManagementModule.php:87
+#: src/Domain/Content/ContentManagementModule.php:88
 msgid "How long closed credit history (spent rows, emptied buckets) is kept before the daily cleanup removes it. Live unexpired buckets are never touched."
 msgstr ""
 
-#: src/Domain/Content/ContentManagementModule.php:95
+#: src/Domain/Content/ContentManagementModule.php:96
+msgid "Download charge cache (hours)"
+msgstr ""
+
+#: src/Domain/Content/ContentManagementModule.php:97
+msgid "Repeat clicks on the same download link within this many hours are served again without charging credits again — each holder's window starts at their own first charged claim. 1 is the shortest meaningful window."
+msgstr ""
+
+#: src/Domain/Content/ContentManagementModule.php:105
 msgid "NSFW filter"
 msgstr ""
 
-#: src/Domain/Content/ContentManagementModule.php:102
+#: src/Domain/Content/ContentManagementModule.php:112
 msgid "Terms picked here count as NSFW: the front end asks for them to be dropped from listings (any matching category excludes the post). Untouched by default — detail pages and direct archive visits stay reachable, and a signed-in user with \"always show NSFW content\" ignores the filter."
 msgstr ""
 
 #. translators: %s: content type label (e.g. Posts).
-#: src/Domain/Content/ContentManagementModule.php:130
+#: src/Domain/Content/ContentManagementModule.php:140
 #, php-format
 msgid "NSFW terms — %s"
 msgstr ""
 
-#: src/Domain/Content/ContentManagementModule.php:131
+#: src/Domain/Content/ContentManagementModule.php:141
 msgid "Every picked term is treated as NSFW content for this type; posts carrying any of them drop out of requested listings."
 msgstr ""
 
-#: src/Domain/Content/ContentManagementModule.php:142
-#: src/Domain/Content/ContentManagementModule.php:143
+#: src/Domain/Content/ContentManagementModule.php:152
+#: src/Domain/Content/ContentManagementModule.php:153
 msgid "Backend"
 msgstr ""
 
@@ -3200,47 +3208,59 @@ msgid "Measurement ID (e.g. G-XXXXXXXXXX); the front end renders the analytics s
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:222
-msgid "Compliance footer"
+msgid "Site notice"
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:228
-msgid "Footer hitokoto"
+msgid "Detail page notice"
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:229
-msgid "Show a random one-liner quote as the footer sign-off."
+msgid "Rich notice shown at the end of the article body on the post, resource and page detail pages — e.g. copyright or reposting rules, rendered under a divider mark. Full formatting is allowed; unsafe markup is stripped on save and again before the front end renders it. Leave empty to hide the notice."
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:235
-msgid "Compliance links"
+msgid "Compliance footer"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:236
-msgid "One row per filing shown in the footer, e.g. ICP or public security."
+#: src/Domain/Content/FrontendModule.php:241
+msgid "Footer hitokoto"
 msgstr ""
 
 #: src/Domain/Content/FrontendModule.php:242
+msgid "Show a random one-liner quote as the footer sign-off."
+msgstr ""
+
+#: src/Domain/Content/FrontendModule.php:248
+msgid "Compliance links"
+msgstr ""
+
+#: src/Domain/Content/FrontendModule.php:249
+msgid "One row per filing shown in the footer, e.g. ICP or public security."
+msgstr ""
+
+#: src/Domain/Content/FrontendModule.php:255
 #: src/Modules/MediaModule.php:260
 msgid "Text"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:257
+#: src/Domain/Content/FrontendModule.php:270
 msgid "Shield (ICP)"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:258
+#: src/Domain/Content/FrontendModule.php:271
 msgid "Police badge"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:259
+#: src/Domain/Content/FrontendModule.php:272
 msgid "Custom image"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:265
+#: src/Domain/Content/FrontendModule.php:278
 msgid "Custom icon URL"
 msgstr ""
 
-#: src/Domain/Content/FrontendModule.php:266
+#: src/Domain/Content/FrontendModule.php:279
 msgid "Used when the icon template is set to custom."
 msgstr ""
 
@@ -3548,7 +3568,7 @@ msgstr ""
 msgid "The reply could not be deleted."
 msgstr ""
 
-#: src/Domain/Discussion/DiscussionService.php:784
+#: src/Domain/Discussion/DiscussionService.php:845
 msgid "The bound content does not exist or cannot carry discussions."
 msgstr ""
 
@@ -3714,24 +3734,24 @@ msgstr ""
 msgid "Classify each row by extension so the front end can pick an icon."
 msgstr ""
 
-#: src/Domain/Identity/AccountDeletionService.php:97
+#: src/Domain/Identity/AccountDeletionService.php:83
 #: src/Domain/Identity/AccountService.php:64
 msgid "The current password is incorrect."
 msgstr ""
 
-#: src/Domain/Identity/AccountDeletionService.php:100
+#: src/Domain/Identity/AccountDeletionService.php:86
 msgid "A deletion request is already waiting."
 msgstr ""
 
-#: src/Domain/Identity/AccountDeletionService.php:103
+#: src/Domain/Identity/AccountDeletionService.php:89
 msgid "Staff accounts cannot be deleted through this form."
 msgstr ""
 
-#: src/Domain/Identity/AccountDeletionService.php:124
+#: src/Domain/Identity/AccountDeletionService.php:110
 msgid "The deletion could not be scheduled."
 msgstr ""
 
-#: src/Domain/Identity/AccountDeletionService.php:142
+#: src/Domain/Identity/AccountDeletionService.php:128
 msgid "No deletion request is waiting."
 msgstr ""
 
@@ -3864,19 +3884,19 @@ msgstr ""
 msgid "The follow could not be stored."
 msgstr ""
 
-#: src/Domain/Identity/IdentityModule.php:95
+#: src/Domain/Identity/IdentityModule.php:93
 msgid "Disable this account"
 msgstr ""
 
-#: src/Domain/Identity/IdentityModule.php:96
+#: src/Domain/Identity/IdentityModule.php:94
 msgid "A disabled account cannot check in, cannot spend credits and is not treated as a member anywhere. Credits and memberships are left untouched — grants keep landing, they simply cannot be used, and the balance keeps expiring on its own schedule."
 msgstr ""
 
-#: src/Domain/Identity/IdentityModule.php:106
+#: src/Domain/Identity/IdentityModule.php:104
 msgid "Always show NSFW content"
 msgstr ""
 
-#: src/Domain/Identity/IdentityModule.php:107
+#: src/Domain/Identity/IdentityModule.php:105
 msgid "NSFW terms configured on the content-management page drop out of listings on request. This switch makes the account ignore that filter everywhere, including the per-browser preference of the front end (0.96.0)."
 msgstr ""
 
@@ -3964,38 +3984,38 @@ msgid "This sign-in ticket is not valid."
 msgstr ""
 
 #. translators: %s: site name.
-#: src/Domain/Mail/AccountDeletionMail.php:32
+#: src/Domain/Mail/AccountDeletionMail.php:37
 #, php-format
 msgid "We received your request to delete your account on %1$s."
 msgstr ""
 
-#: src/Domain/Mail/AccountDeletionMail.php:36
+#: src/Domain/Mail/AccountDeletionMail.php:41
 msgid "Requested at"
 msgstr ""
 
-#: src/Domain/Mail/AccountDeletionMail.php:37
+#: src/Domain/Mail/AccountDeletionMail.php:42
 msgid "Deletion runs at"
 msgstr ""
 
-#: src/Domain/Mail/AccountDeletionMail.php:39
+#: src/Domain/Mail/AccountDeletionMail.php:44
 msgid "Until that moment the account is locked. Signing in once before the date above withdraws the request and restores everything as it was."
 msgstr ""
 
-#: src/Domain/Mail/AccountDeletionMail.php:40
+#: src/Domain/Mail/AccountDeletionMail.php:45
 msgid "If you did not request this, someone else may know your password — please change it right away."
 msgstr ""
 
-#: src/Domain/Mail/AccountDeletionMail.php:41
+#: src/Domain/Mail/AccountDeletionMail.php:46
 msgid "Manage account"
 msgstr ""
 
 #. translators: %s: site name.
-#: src/Domain/Mail/AccountDeletionMail.php:45
+#: src/Domain/Mail/AccountDeletionMail.php:50
 #, php-format
 msgid "[%1$s] Your account deletion request was received."
 msgstr ""
 
-#: src/Domain/Mail/AccountDeletionMail.php:48
+#: src/Domain/Mail/AccountDeletionMail.php:53
 msgid "Signing in once before the deletion date withdraws the request."
 msgstr ""
 

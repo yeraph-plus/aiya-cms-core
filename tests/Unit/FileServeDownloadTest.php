@@ -43,6 +43,7 @@ final class FileServeDownloadTest extends TestCase
         $GLOBALS['__aiya_test_object_cache'] = [];
         $GLOBALS['__aiya_test_user_meta'] = [];
         $GLOBALS['__aiya_test_caps'] = false;
+        $GLOBALS['__aiya_test_transients'] = [];
         $this->metered = [];
 
         global $wpdb;
@@ -201,6 +202,52 @@ final class FileServeDownloadTest extends TestCase
         );
         self::assertSame(15, (new LedgerService())->balance(7), 'the balance only moved once');
         self::assertCount(2, $this->metered, 'both deliveries were served, so both are counted');
+    }
+
+    public function testARepeatAfterTheCacheWindowEndsChargesAgain(): void
+    {
+        $this->grant(7, 20);
+        $downloads = $this->world(5, [$this->paidRow()]);
+        $ref = FileService::ref($this->paidRow());
+
+        $first = $downloads->claim(1, '1', $ref, 7);
+        // The cache is the only carrier of the window's key: losing it
+        // (eviction, TTL end) opens a new window, and the next claim pays.
+        $GLOBALS['__aiya_test_transients'] = [];
+        $second = $downloads->claim(1, '1', $ref, 7);
+
+        self::assertIsArray($first);
+        self::assertIsArray($second);
+        self::assertSame(10, $second['balance'], 'a claim outside the window is a new purchase');
+        self::assertSame(
+            [LedgerService::SOURCE_ADMIN, LedgerService::SOURCE_SPEND_DOWNLOAD, LedgerService::SOURCE_SPEND_DOWNLOAD],
+            $this->ledgerSources(),
+            'two windows, two out rows'
+        );
+        self::assertCount(2, $this->metered);
+    }
+
+    public function testEachHolderRunsItsOwnWindow(): void
+    {
+        $this->grant(7, 20);
+        $this->grant(8, 20);
+        $downloads = $this->world(5, [$this->paidRow()]);
+        $ref = FileService::ref($this->paidRow());
+
+        $first = $downloads->claim(1, '1', $ref, 7);
+        $repeat = $downloads->claim(1, '1', $ref, 7);
+        $other = $downloads->claim(1, '1', $ref, 8);
+
+        self::assertIsArray($first);
+        self::assertIsArray($repeat);
+        self::assertIsArray($other);
+        self::assertSame(15, $repeat['balance'], 'holder 7 rides their own window');
+        self::assertSame(15, $other['balance'], 'holder 8 pays their own first claim');
+        self::assertSame(
+            [LedgerService::SOURCE_ADMIN, LedgerService::SOURCE_ADMIN, LedgerService::SOURCE_SPEND_DOWNLOAD, LedgerService::SOURCE_SPEND_DOWNLOAD],
+            $this->ledgerSources(),
+            'one charged claim per holder'
+        );
     }
 
     public function testAnExpiredBucketStopsCountingTowardTheBalance(): void

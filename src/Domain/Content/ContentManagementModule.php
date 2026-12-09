@@ -12,7 +12,8 @@ use Aiya\Core\Settings\Registry;
 /**
  * The Backend settings page (AIYA Settings submenu): the operational knobs
  * for the behavior core itself adds to WordPress — the retention periods
- * (notifications, credit ledger), the NSFW vocabularies, the automatic
+ * (notifications, credit ledger), the download charge-cache window, the
+ * NSFW vocabularies, the automatic
  * slug generation (contributed by SlugModule through addFields) and the
  * Chinese typesetting correctors (contributed by TypographyModule).
  *
@@ -88,6 +89,15 @@ final class ContentManagementModule implements Module
                 'default' => 30,
                 'min' => 1,
                 'max' => CreditSettings::MAX_RETENTION_DAYS,
+            ],
+            [
+                'id' => 'download_dedupe_hours',
+                'type' => 'number',
+                'label' => __('Download charge cache (hours)', 'aiya-core'),
+                'description' => __('Repeat clicks on the same download link within this many hours are served again without charging credits again — each holder\'s window starts at their own first charged claim. 1 is the shortest meaningful window.', 'aiya-core'),
+                'default' => 6,
+                'min' => 1,
+                'max' => 720,
             ],
             [
                 'id' => 'heading_nsfw',
