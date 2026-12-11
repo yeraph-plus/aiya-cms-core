@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Aiya\Core\Domain\Discussion;
 
+use Aiya\Core\Domain\Poll\PollService;
 use Aiya\Core\Runtime\TableInstaller;
 use WP_Error;
 
@@ -654,6 +655,13 @@ final class DiscussionService
         }
 
         if (!$this->likes()->purgeForThread($threadId)) {
+            $wpdb->query('ROLLBACK');
+
+            return new WP_Error('aiya_db_error', __('The thread could not be deleted.', 'aiya-core'));
+        }
+        // The thread's poll instances die with it — same no-orphan promise,
+        // same transaction.
+        if (!(new PollService())->purgeForOwner(PollService::TYPE_THREAD, $threadId)) {
             $wpdb->query('ROLLBACK');
 
             return new WP_Error('aiya_db_error', __('The thread could not be deleted.', 'aiya-core'));

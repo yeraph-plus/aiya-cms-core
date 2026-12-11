@@ -20,10 +20,10 @@
  *   forces the wipe everywhere and skips the on-screen question.
  *
  * When purging, also removed: the plugin's own relation tables (favorites,
- * follows, auth tokens, notifications, discussions), aiya_core_* user-meta
- * residue, the sponsor_expiration meta family (no aiya_core_ prefix, so the
- * LIKE sweep below never matched it) and aiya_core_* transients/cron
- * events.
+ * follows, auth tokens, notifications, discussions, polls), aiya_core_*
+ * user-meta residue, the sponsor_expiration meta family (no aiya_core_
+ * prefix, so the LIKE sweep below never matched it) and aiya_core_*
+ * transients/cron events.
  *
  * Either answer also stages the heavyweight dependency directories (vendor,
  * node_modules, .git) out of the plugin directory with an instant
@@ -117,7 +117,7 @@ function aiya_core_uninstall_confirm(): void
                 <tr>
                     <th scope="row"><?php echo esc_html__('Erase everything', 'aiya-core'); ?></th>
                     <td>
-                        <p class="description"><?php echo esc_html__('Also drops the plugin tables (favorites, follows, auth tokens, notifications, credits, memberships, redeem codes, payment orders, stats, discussions) plus the aiya_core_* options, meta residue, transients and scheduled events. This cannot be undone.', 'aiya-core'); ?></p>
+                        <p class="description"><?php echo esc_html__('Also drops the plugin tables (favorites, follows, auth tokens, notifications, credits, memberships, redeem codes, payment orders, stats, discussions, polls) plus the aiya_core_* options, meta residue, transients and scheduled events. This cannot be undone.', 'aiya-core'); ?></p>
                         <p><button type="submit" class="button button-hero" name="aiya_core_uninstall_mode" value="purge"><?php echo esc_html__('Delete plugin and erase all data', 'aiya-core'); ?></button></p>
                     </td>
                 </tr>
@@ -294,6 +294,9 @@ $delete_site_data = static function () use ($wpdb, $optionLike, $run, $delete_si
         $wpdb->prefix . 'aiya_discussion_replies',
         $wpdb->prefix . 'aiya_discussion_boards',
         $wpdb->prefix . 'aiya_discussion_likes',
+        $wpdb->prefix . 'aiya_polls',
+        $wpdb->prefix . 'aiya_poll_options',
+        $wpdb->prefix . 'aiya_poll_votes',
         $wpdb->prefix . 'aiya_channel_feed',
         $wpdb->prefix . 'aiya_chat_messages',
     ] as $table) {

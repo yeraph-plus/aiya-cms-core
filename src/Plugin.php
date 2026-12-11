@@ -45,6 +45,8 @@ use Aiya\Core\Domain\Blocks\BlocksModule;
 use Aiya\Core\Domain\Content\PostVisibility;
 use Aiya\Core\Domain\Content\PostTypeSwitcher;
 use Aiya\Core\Domain\Discussion\DiscussionModule;
+use Aiya\Core\Domain\Poll\PollModule;
+use Aiya\Core\Domain\Poll\PollService;
 use Aiya\Core\Domain\Discussion\DiscussionService;
 use Aiya\Core\Domain\DevTools\DevToolsModule;
 use Aiya\Core\Domain\FileServe\AdapterRegistry;
@@ -193,6 +195,7 @@ final class Plugin
         $this->addModule(new RedeemModule());
         $this->addModule(new DiscussionModule());
         $this->addModule(new DiscussionModerationPage());
+        $this->addModule(new PollModule());
 
         $media = new MediaModule($this->settings);
         $this->addModule($media);
@@ -233,7 +236,7 @@ final class Plugin
             static fn (int $postId): string => $postCards->render($postId),
             new DiscussionService()
         );
-        $this->addModule(new BuiltinShortcodes(static fn (array $attrs): string => $refPresenter->render($attrs)));
+        $this->addModule(new BuiltinShortcodes(static fn (array $attrs): string => $refPresenter->render($attrs), new PollService()));
 
         // File downloads: the domain registers the adapters it ships and the
         // settings page they hang off, the OpenList module adds its own
@@ -361,6 +364,7 @@ final class Plugin
     public static function accountDeletionExecutor(): \Aiya\Core\Runtime\AccountDeletionExecutor
     {
         return new \Aiya\Core\Runtime\AccountDeletionExecutor([
+            static fn (int $id): bool => (new \Aiya\Core\Domain\Poll\PollService())->deleteAccountData($id),
             static fn (int $id): bool => (new DiscussionService())->deleteAccountData($id, \Aiya\Core\Domain\Identity\AccountDeletionService::REASSIGN_USER_ID),
             static fn (int $id): bool => \Aiya\Core\Domain\Content\CommentAnonymizer::forUser($id),
             static fn (int $id): bool => \Aiya\Core\Domain\Identity\AccountDeletionService::deleteAccountData($id),

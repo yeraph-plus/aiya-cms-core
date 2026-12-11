@@ -13,6 +13,7 @@ use Aiya\Core\Api\Contract\Image;
 use Aiya\Core\Domain\Discussion\DiscussionContent;
 use Aiya\Core\Domain\Discussion\DiscussionLikeService;
 use Aiya\Core\Domain\Mention\Mentions;
+use Aiya\Core\Domain\Poll\PollRenderScope;
 use Aiya\Core\Domain\Discussion\DiscussionService;
 use Aiya\Core\Domain\Discussion\ThreadStatus;
 use Aiya\Core\Domain\Shortcodes\BuiltinShortcodes;
@@ -228,7 +229,7 @@ final class DiscussionPresenter
             return $cached;
         }
 
-        $html = $this->bodyHtml($raw);
+        $html = $this->bodyHtml($raw, $threadId);
         if ($postId > 0) {
             $card = do_shortcode(
                 '[' . BuiltinShortcodes::REF_TAG . ' post="' . $postId . '"]'
@@ -247,12 +248,17 @@ final class DiscussionPresenter
     /** A body with mentions, smilies and shortcodes expanded — replies
      * included. Mentions resolve before the shortcode pass so their anchors
      * never ride a shortcode's own output; the ref part's enclosed content
-     * is ignored anyway, so the two passes cannot nest. */
-    private function bodyHtml(string $raw): string
+     * is ignored anyway, so the two passes cannot nest. The poll part reads
+     * the render scope to anchor its lazy instance, so a thread body's
+     * shortcodes run inside the thread's owner context ($threadId 0 — the
+     * reply path — renders poll parts as nothing: a reply's poll has no
+     * thread to belong to in the current projection, and the part degrades
+     * to nothing rather than an ownerless instance). */
+    private function bodyHtml(string $raw, int $threadId = 0): string
     {
         $mentioned = $this->mentions?->linkify($this->smilies->render($raw)) ?? $this->smilies->render($raw);
 
-        return do_shortcode($mentioned);
+        return PollRenderScope::run('thread', $threadId, fn (): string => do_shortcode($mentioned));
     }
 
     private function author(int $userId): Author

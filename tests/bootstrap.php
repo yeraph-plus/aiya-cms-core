@@ -1387,6 +1387,22 @@ if (!class_exists('wpdb')) {
                 }
             }
 
+            // The poll ballots' unique key: a repeat of a (poll, option,
+            // user) triple is the "already voted" no-op, exactly like the
+            // real table answers an INSERT on that key.
+            if (str_contains($table, 'aiya_poll_votes')) {
+                foreach ($this->aiya_test_rows[$table] ?? [] as $row) {
+                    if ((int) ($row['poll_id'] ?? 0) === (int) ($data['poll_id'] ?? 0)
+                        && (int) ($row['option_id'] ?? 0) === (int) ($data['option_id'] ?? 0)
+                        && (int) ($row['user_id'] ?? 0) === (int) ($data['user_id'] ?? 0)
+                    ) {
+                        $this->last_error = "Duplicate entry 'ballot' for key 'ballot'";
+
+                        return false;
+                    }
+                }
+            }
+
             $this->last_error = '';
             // Rows carry their auto-increment id like a real table, so
             // write-through updates can address them by primary key.
@@ -1460,6 +1476,16 @@ if (!class_exists('wpdb')) {
             $table = $this->aiya_test_table($sql);
             if ($table === null) {
                 return [];
+            }
+
+            // The poll domain's flat reads: every statement filters on the
+            // prepared poll/owner pairs, so an explicit branch keeps the
+            // generic loop's regex menagerie out of these three tables.
+            if (str_contains($table, 'aiya_poll')) {
+                return array_map(
+                    static fn (array $row): array|object => $output === ARRAY_A ? $row : (object) $row,
+                    $this->aiya_test_poll_filter($this->aiya_test_rows[$table] ?? [], $sql)
+                );
             }
 
             // The chat thread page: same honest simulation, session-scoped.
@@ -1637,6 +1663,16 @@ if (!class_exists('wpdb')) {
                 return null;
             }
 
+            // The poll domain's instance lookup (the ensure probe): the
+            // first row matching the prepared owner+shape pair, null when
+            // never stored — not the table's arbitrary first row.
+            if (str_contains($table, 'aiya_polls')) {
+                $rows = $this->aiya_test_poll_filter($this->aiya_test_rows[$table], $sql);
+                $row = $rows[0] ?? null;
+
+                return $row === null ? null : (object) $row;
+            }
+
             // The last-reply lookup behind syncReplyStats: the newest seeded
             // reply of the prepared thread.
             if (str_contains($sql, 'ORDER BY id DESC') && str_contains($sql, 'thread_id')) {
@@ -1751,6 +1787,22 @@ if (!class_exists('wpdb')) {
             // take one).
             if (str_contains($sql, 'GET_LOCK(') || str_contains($sql, 'RELEASE_LOCK(')) {
                 return 1;
+            }
+
+            // The poll's distinct-voter total: the one aggregate the poll
+            // read issues over the ballots table.
+            if (str_contains($sql, 'COUNT(DISTINCT user_id)') && str_contains($sql, 'aiya_poll_votes')) {
+                $table = $this->aiya_test_table($sql);
+                preg_match('/\bpoll_id = (\d+)\b/', $sql, $poll);
+                $seen = [];
+                foreach ($this->aiya_test_rows[$table] ?? [] as $row) {
+                    if ($poll !== [] && (int) ($row['poll_id'] ?? 0) !== (int) $poll[1]) {
+                        continue;
+                    }
+                    $seen[(int) ($row['user_id'] ?? 0)] = true;
+                }
+
+                return count($seen);
             }
 
             // The ledger's balance read: one SUM over the holder's live
@@ -1946,6 +1998,56 @@ if (!class_exists('wpdb')) {
                 return 0;
             }
 
+            // The poll counter's atomic step pair (the vote service issues
+            // them inside its transaction; GREATEST floors at zero the way
+            // MySQL would), and the account-deletion recount that derives
+            // the count from the surviving ballots.
+            if (preg_match('/^UPDATE (\S+) SET vote_count = vote_count \+ (\d+) WHERE id = (\d+)$/', $sql, $bump) === 1) {
+                foreach ($this->aiya_test_rows[$bump[1]] ?? [] as $index => $row) {
+                    if ((int) ($row['id'] ?? 0) !== (int) $bump[3]) {
+                        continue;
+                    }
+                    $this->aiya_test_rows[$bump[1]][$index]['vote_count'] = (int) ($row['vote_count'] ?? 0) + (int) $bump[2];
+                    $this->rows_affected = 1;
+
+                    return 1;
+                }
+
+                return 0;
+            }
+            if (preg_match('/^UPDATE (\S+) SET vote_count = GREATEST\(vote_count - (\d+), 0\) WHERE id = (\d+)$/', $sql, $drop) === 1) {
+                foreach ($this->aiya_test_rows[$drop[1]] ?? [] as $index => $row) {
+                    if ((int) ($row['id'] ?? 0) !== (int) $drop[3]) {
+                        continue;
+                    }
+                    $this->aiya_test_rows[$drop[1]][$index]['vote_count'] = max(0, (int) ($row['vote_count'] ?? 0) - (int) $drop[2]);
+                    $this->rows_affected = 1;
+
+                    return 1;
+                }
+
+                return 0;
+            }
+            if (preg_match('/^UPDATE (\S+) SET vote_count = \(SELECT COUNT\(\*\) FROM (\S+) WHERE option_id = (\d+)\) WHERE id = (\d+)$/', $sql, $recount) === 1) {
+                $count = 0;
+                foreach ($this->aiya_test_rows[$recount[2]] ?? [] as $row) {
+                    if ((int) ($row['option_id'] ?? 0) === (int) $recount[3]) {
+                        $count++;
+                    }
+                }
+                foreach ($this->aiya_test_rows[$recount[1]] ?? [] as $index => $row) {
+                    if ((int) ($row['id'] ?? 0) !== (int) $recount[4]) {
+                        continue;
+                    }
+                    $this->aiya_test_rows[$recount[1]][$index]['vote_count'] = $count;
+                    $this->rows_affected = 1;
+
+                    return 1;
+                }
+
+                return 0;
+            }
+
             $table = $this->aiya_test_table($sql);
             if ($table === null || str_contains($sql, 'expires_at <')) {
                 return 0; // trim sweep: not simulated, the tests never need it
@@ -1974,6 +2076,52 @@ if (!class_exists('wpdb')) {
             }
 
             return 0;
+        }
+
+        /**
+         * The poll domain's WHERE simulation: the flat reads filter on the
+         * prepared id / poll_id / user_id / owner+shape pairs, so one
+         * shared filter serves the get_results branch and the ensure
+         * probe's get_row branch. `poll_id` never trips the bare `id`
+         * regex (the underscore is a word character — no boundary), so the
+         * two selectors stay independent.
+         *
+         * @param list<array<string, mixed>> $rows
+         * @return list<array<string, mixed>>
+         */
+        private function aiya_test_poll_filter(array $rows, string $sql): array
+        {
+            preg_match('/\bid = (\d+)\b/', $sql, $idSel);
+            preg_match('/\bpoll_id = (\d+)\b/', $sql, $pollSel);
+            preg_match('/\buser_id = (\d+)\b/', $sql, $userSel);
+            preg_match("/owner_type = '([^']+)'/", $sql, $typeSel);
+            preg_match('/\bowner_id = (\d+)\b/', $sql, $ownerSel);
+            preg_match("/attr_hash = '([^']+)'/", $sql, $hashSel);
+
+            $kept = [];
+            foreach ($rows as $row) {
+                if ($idSel !== [] && (int) ($row['id'] ?? 0) !== (int) $idSel[1]) {
+                    continue;
+                }
+                if ($pollSel !== [] && (int) ($row['poll_id'] ?? 0) !== (int) $pollSel[1]) {
+                    continue;
+                }
+                if ($userSel !== [] && (int) ($row['user_id'] ?? 0) !== (int) $userSel[1]) {
+                    continue;
+                }
+                if ($typeSel !== [] && ($row['owner_type'] ?? '') !== $typeSel[1]) {
+                    continue;
+                }
+                if ($ownerSel !== [] && (int) ($row['owner_id'] ?? 0) !== (int) $ownerSel[1]) {
+                    continue;
+                }
+                if ($hashSel !== [] && ($row['attr_hash'] ?? '') !== $hashSel[1]) {
+                    continue;
+                }
+                $kept[] = $row;
+            }
+
+            return $kept;
         }
 
         /** @return array<string, mixed>|null */

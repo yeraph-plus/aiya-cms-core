@@ -42,6 +42,7 @@ use Aiya\Core\Domain\Identity\PasswordResetService;
 use Aiya\Core\Domain\Identity\TokenStore;
 use Aiya\Core\Domain\Integrations\TicketService;
 use Aiya\Core\Domain\Notification\NotificationService;
+use Aiya\Core\Domain\Poll\PollService;
 use Aiya\Core\Domain\Smilies\SmiliesRegistry;
 use Aiya\Core\Domain\Telegram\ChatStore;
 use Aiya\Core\Domain\Telegram\FeedIngestor;
@@ -169,6 +170,7 @@ final class RestController implements Module
             $discussionLikes = new DiscussionLikeService();
             $threads = new DiscussionService($discussionLikes);
             (new DiscussionController($threads, new DiscussionPresenter($smiliesRenderer, $threads, $discussionLikes, $mentions), $discussionLikes, new RateLimiter()))->registerRoutes();
+            (new PollController(new PollService(), new RateLimiter()))->registerRoutes();
 
             (new FileServeController($this->files, $this->downloads, new FilePresenter(), new RateLimiter()))->registerRoutes();
         });

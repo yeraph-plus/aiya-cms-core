@@ -26,7 +26,7 @@ final class BuiltinShortcodesTest extends TestCase
     public function testRegistersTheCoreVocabulary(): void
     {
         self::assertSame(
-            ['list', 'col_list', 'collapse', 'alert', 'button', 'clip_board', 'internal', 'ref'],
+            ['list', 'col_list', 'collapse', 'alert', 'button', 'clip_board', 'internal', 'poll', 'ref'],
             array_keys($this->parts)
         );
         self::assertTrue((new BuiltinShortcodes())->registerParts(['x' => 'keep-me'])['x'] === 'keep-me', 'foreign entries pass through untouched');

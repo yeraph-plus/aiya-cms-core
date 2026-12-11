@@ -15,6 +15,7 @@ use Aiya\Core\Domain\Notification\NotificationModule;
 use Aiya\Core\Domain\Operations\OperationsModule;
 use Aiya\Core\Domain\Telegram\TelegramModule;
 use Aiya\Core\Domain\Payment\PaymentModule;
+use Aiya\Core\Domain\Poll\PollModule;
 use Aiya\Core\Domain\Redeem\RedeemModule;
 use Aiya\Core\Metadata\Registry as MetadataRegistry;
 use Aiya\Core\Settings\Registry;
@@ -31,9 +32,10 @@ use PHPUnit\Framework\TestCase;
  * pre-1.0 era retired with the 1.0.0 clean model — databases that need
  * them were reconciled by the 0.102.0 chain before this trim landed.
  * Post-1.0 entries land at their own conscious version, and since the
- * 0.130.x flattening there is exactly one: 1.1.0, the entry that installs
+ * 0.130.x flattening there are two: 1.1.0, the entry that installs
  * both Telegram tables (the channel-feed mirror and the support chat's
- * messages) as pure CREATEs. The 1.3.0 / 1.4.0 column reconciliations
+ * messages) as pure CREATEs, and 1.2.0, the poll domain's three-table
+ * CREATE (0.139.0). The 1.3.0 / 1.4.0 column reconciliations
  * retired with it — the feed's CREATE has declared its final three columns
  * (chat_title / chat_username / entities) since it landed, so those two
  * guarded ALTER entries never had work to do.
@@ -42,9 +44,9 @@ use PHPUnit\Framework\TestCase;
  * and sat at no 1.x milestone: it carried the plugin's own version on
  * purpose, so the runner's `stored < version` gate retired it by itself
  * once an install had passed through it. Reclaimed in 0.130.0 — the
- * chain is pure installers: nine entries, one version for the base and
- * one for the Telegram tables, no retirements, no option deletions, no
- * multi-step creation.
+ * chain is pure installers: ten entries — eight for the base, one for the
+ * Telegram tables and one for the poll tables — no retirements, no option
+ * deletions, no multi-step creation.
  */
 final class MigrationChainTest extends TestCase
 {
@@ -66,6 +68,7 @@ final class MigrationChainTest extends TestCase
             new RedeemModule(),
             new OperationsModule(),
             new TelegramModule($settings),
+            new PollModule(),
             new ContentManagementModule($settings),
             new FrontendModule($settings),
             new AvatarModule($settings),
@@ -76,14 +79,14 @@ final class MigrationChainTest extends TestCase
 
         $migrations = apply_filters('aiya_core_schema_migrations', []);
 
-        self::assertCount(9, $migrations, 'eight 1.0.0 installers and the one Telegram installer');
+        self::assertCount(10, $migrations, 'eight 1.0.0 installers, the one Telegram installer, and the one poll installer');
         $flat = array_filter($migrations, static fn (array $migration): bool => $migration['version'] === '1.0.0');
         self::assertCount(8, $flat, 'the 1.0.0 base chain stays at eight (the data carriers retired with the clean model)');
         $post = array_values(array_filter($migrations, static fn (array $migration): bool => $migration['version'] !== '1.0.0'));
         self::assertSame(
-            ['1.1.0'],
+            ['1.1.0', '1.2.0'],
             array_column($post, 'version'),
-            'the single conscious post-1.0 entry'
+            'the conscious post-1.0 entries: Telegram tables, then the poll tables'
         );
         foreach ($post as $migration) {
             self::assertIsCallable($migration['callback']);

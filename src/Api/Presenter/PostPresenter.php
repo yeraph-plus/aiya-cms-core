@@ -20,6 +20,7 @@ use Aiya\Core\Domain\Engagement\CounterService;
 use Aiya\Core\Infrastructure\Http\VisitorFingerprint;
 use Aiya\Core\Domain\Identity\FavoriteService;
 use Aiya\Core\Domain\Media\CardThumbnailService;
+use Aiya\Core\Domain\Poll\PollRenderScope;
 use Aiya\Core\Domain\Shared\PublicType;
 use Aiya\Core\Domain\Shared\PublicTypes;
 use Aiya\Core\Domain\Smilies\SmiliesRenderer;
@@ -368,7 +369,9 @@ final class PostPresenter
         // Mentions resolve against the finished render: their anchors never
         // ride back through the content filters, and the reference anchors
         // a `[ref]` part already emitted are fences the scan never enters.
-        $html = (string) apply_filters('the_content', $post->post_content);
+        // The poll part reads the render scope to anchor its lazy instance,
+        // so the_content runs inside this post's owner context.
+        $html = PollRenderScope::run('post', (int) $post->ID, fn (): string => (string) apply_filters('the_content', $post->post_content));
 
         return $this->smilies->render($this->mentions?->linkify($html) ?? $html);
     }

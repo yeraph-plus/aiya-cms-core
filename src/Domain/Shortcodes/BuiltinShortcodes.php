@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Aiya\Core\Domain\Shortcodes;
 
 use Aiya\Core\Contracts\Module;
+use Aiya\Core\Domain\Poll\PollRenderScope;
+use Aiya\Core\Domain\Poll\PollService;
 use Closure;
 
 /**
@@ -36,6 +38,11 @@ use Closure;
  * placeholder-only card that survives that constraint carries no value on
  * its own. A viewer-gated equivalent returns with the gated-content API
  * batch or not at all.
+ *
+ * The poll is the one interactive part, and it stays inside the same
+ * cacheability contract by rendering a bare marker (`<aiya-poll>` with
+ * the instance id): the tally and the viewer's ballot travel through the
+ * poll endpoints, never the body HTML.
  */
 final class BuiltinShortcodes implements Module
 {
@@ -63,8 +70,11 @@ final class BuiltinShortcodes implements Module
      * @param Closure(array<string, string>): string|null $ref reference attributes → marker
      *                                                     markup ('' when nothing resolves); null
      *                                                     leaves the ref an editor declaration only
+     * @param PollService|null $polls the poll domain store; null leaves the
+     *                                poll an editor declaration only — without the
+     *                                store there is nothing for the marker's id to point at
      */
-    public function __construct(private readonly ?Closure $ref = null)
+    public function __construct(private readonly ?Closure $ref = null, private readonly ?PollService $polls = null)
     {
     }
 
@@ -211,6 +221,19 @@ final class BuiltinShortcodes implements Module
                 fn (array $attrs, string $content): string => $this->renderInternal($attrs, $content),
             ),
             new ShortcodeType(
+                'poll',
+                __('Poll', 'aiya-core'),
+                __('A poll readers can vote in. One option per line; the ballot rides the article or thread this block sits in, so the same block in two posts carries two separate polls. An open-ended poll runs forever until you set a closing time (site time).', 'aiya-core'),
+                '[poll{{attributes}}]{{content}}[/poll]',
+                [
+                    ['id' => 'question', 'type' => 'text', 'label' => __('Question', 'aiya-core'), 'default' => ''],
+                    ['id' => 'multiple', 'type' => 'checkbox', 'label' => __('Allow multiple choices', 'aiya-core'), 'default' => false],
+                    ['id' => 'ends', 'type' => 'text', 'label' => __('Closes at (site time, e.g. 2026-12-31 23:59)', 'aiya-core'), 'default' => ''],
+                    ['id' => 'content', 'type' => 'textarea', 'label' => __('Options (one per line)', 'aiya-core'), 'default' => ''],
+                ],
+                fn (array $attrs, string $content): string => $this->renderPoll($attrs, $content),
+            ),
+            new ShortcodeType(
                 self::REF_TAG,
                 __('Reference', 'aiya-core'),
                 __('Emits one semantic reference marker for the front end to resolve into a link. Fill exactly one of the fields below; when several are filled the first (post, user, term, search, comment, thread) wins.', 'aiya-core'),
@@ -229,6 +252,60 @@ final class BuiltinShortcodes implements Module
                     : fn (array $attrs, string $content): string => $this->renderRef($attrs),
             ),
         ];
+    }
+
+    /**
+     * The poll part: a marker tag carrying the lazily created instance's
+     * id, nothing else — the tally and the viewer's ballot travel only
+     * through the poll endpoints, because the body render is a
+     * viewer-independent, cacheable payload (the same constraint that
+     * keeps a gated body out of it). Outside a poll scope (excerpt
+     * generation, list reads, any context with no owner) the part
+     * renders nothing, and without the injected store it stays a
+     * declaration.
+     *
+     * The deadline attribute is read as site time and stored GMT; an
+     * unparseable value means open-ended rather than "already closed".
+     *
+     * @param array<string, string> $attrs
+     */
+    private function renderPoll(array $attrs, string $content): string
+    {
+        $store = $this->polls;
+        if ($store === null) {
+            return '';
+        }
+
+        $scope = PollRenderScope::current();
+        if ($scope === null) {
+            return '';
+        }
+
+        $options = array_slice($this->lines($content), 0, PollService::MAX_OPTIONS);
+        if (count($options) < 2) {
+            return '';
+        }
+
+        $endsAt = null;
+        $rawEnds = trim(wp_specialchars_decode((string) ($attrs['ends'] ?? ''), ENT_QUOTES));
+        if ($rawEnds !== '') {
+            $deadline = date_create($rawEnds, wp_timezone());
+            if ($deadline !== false) {
+                $deadline->setTimezone(new \DateTimeZone('UTC'));
+                $endsAt = $deadline->format('Y-m-d H:i:s');
+            }
+        }
+
+        $pollId = $store->ensure(
+            $scope['type'],
+            $scope['id'],
+            trim(wp_specialchars_decode((string) ($attrs['question'] ?? ''), ENT_QUOTES)),
+            $options,
+            filter_var($attrs['multiple'] ?? 'false', FILTER_VALIDATE_BOOLEAN),
+            $endsAt,
+        );
+
+        return $pollId === null ? '' : '<aiya-poll data-poll-id="' . (int) $pollId . '"></aiya-poll>' . "\n";
     }
 
     /**
