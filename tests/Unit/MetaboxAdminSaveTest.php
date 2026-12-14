@@ -28,6 +28,7 @@ final class MetaboxAdminSaveTest extends TestCase
         $GLOBALS['__aiya_test_post_meta'] = [];
         $GLOBALS['__aiya_test_term_meta'] = [];
         $GLOBALS['__aiya_test_filters'] = [];
+        $GLOBALS['__aiya_test_meta_boxes'] = [];
         $_POST = [];
         $this->registry = new MetadataRegistry();
     }
@@ -215,5 +216,45 @@ final class MetaboxAdminSaveTest extends TestCase
 
         self::assertSame('', \get_term_meta(3, 'icon', true), 'the cleared field deletes its key');
         self::assertSame('kept', \get_term_meta(3, 'label', true), 'the non-empty field is stored as usual');
+    }
+
+    // ------------------------------------------------- the comment-screen fire
+
+    /**
+     * `add_meta_boxes` is not post-edit-exclusive: the comment edit screen
+     * fires it with ('comment', WP_Comment). The strict WP_Post hint used
+     * to fatal every comment edit (0.139.3) — the non-post screen must be
+     * an inert no-op while real post screens still register their boxes.
+     */
+    public function testTheCommentEditScreenIsAnInertNoOp(): void
+    {
+        $this->registry->addPostBox([
+            'id' => 'notes',
+            'title' => 'Notes',
+            'screens' => ['post'],
+            'context' => 'normal',
+            'fields' => [['id' => 'greeting', 'type' => 'text', 'label' => 'Greeting', 'default' => '']],
+        ]);
+
+        $this->admin()->addPostBoxes('comment', new \WP_Comment((object) ['comment_ID' => 2597]));
+
+        self::assertSame([], $GLOBALS['__aiya_test_meta_boxes'], 'a comment screen registers nothing and throws nothing');
+    }
+
+    public function testARealPostScreenStillRegistersItsBoxes(): void
+    {
+        $GLOBALS['__aiya_test_meta_boxes'] = [];
+        $this->registry->addPostBox([
+            'id' => 'notes',
+            'title' => 'Notes',
+            'screens' => ['post'],
+            'context' => 'normal',
+            'fields' => [['id' => 'greeting', 'type' => 'text', 'label' => 'Greeting', 'default' => '']],
+        ]);
+
+        $this->admin()->addPostBoxes('post', $this->post(9));
+
+        self::assertCount(1, $GLOBALS['__aiya_test_meta_boxes'], 'the post edit screen registers the box as before');
+        self::assertSame('aiya_core_box_notes', $GLOBALS['__aiya_test_meta_boxes'][0]['id']);
     }
 }

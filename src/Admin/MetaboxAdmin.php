@@ -62,9 +62,20 @@ final class MetaboxAdmin implements Module
         add_action('admin_enqueue_scripts', [$this, 'enqueueAssets']);
     }
 
-    /** Registers one metabox per matching post box, honoring the page-template condition. */
-    public function addPostBoxes(string $postType, \WP_Post $post): void
+    /**
+     * Registers one metabox per matching post box, honoring the page-template
+     * condition. The hook is not post-edit-exclusive: the comment edit screen
+     * fires `add_meta_boxes` with ('comment', WP_Comment) (and any future
+     * non-post screen may follow), so the object arrives untyped and a
+     * non-WP_Post screen is simply not ours — 0.139.3, the strict WP_Post
+     * hint was a fatal TypeError on every comment edit.
+     */
+    public function addPostBoxes(string $postType, mixed $post): void
     {
+        if (!$post instanceof \WP_Post) {
+            return;
+        }
+
         foreach ($this->registry->postBoxes() as $box) {
             if (!in_array($postType, $box->screens(), true)) {
                 continue;
