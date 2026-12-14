@@ -198,7 +198,7 @@ b[/list]', $list->build(['content' => "a\nb", 'order' => true]));
         global $wpdb;
         $wpdb = new \wpdb();
 
-        $render = (new BuiltinShortcodes(null, new PollService()))->registerParts([])['poll']->render;
+        $render = (new BuiltinShortcodes(null, new PollService(static fn (string $gmt): string => $gmt)))->registerParts([])['poll']->render;
         self::assertNotNull($render, 'an injected store means a rendered part, not a declaration');
 
         return $render;

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Aiya\Core\Domain\Poll;
 
 use Aiya\Core\Api\Contract\PollResult;
-use Aiya\Core\Api\Presenter\WireDates;
 use Aiya\Core\Runtime\TableInstaller;
 use WP_Error;
 
@@ -13,6 +12,12 @@ use WP_Error;
  * The poll domain's single store (0.139.0): lazily created poll instances
  * anchored to their owner article or community thread, per-option ballots
  * with change-vote semantics, and the read projection.
+ *
+ * The domain constructs its wire DTO directly on the projection
+ * convention's edge (the ContentBlocks precedent), but it never imports
+ * the Api layer: the GMT→ISO date projection arrives as a `$wireDate`
+ * closure from the composition root (Api\Presenter\WireDates there,
+ * 0.139.2 — the one direct Api\Presenter import the audit caught).
  *
  * Instance identity: the (owner_type, owner_id, attr_hash) unique key,
  * where attr_hash covers the option list and the single/multiple mode —
@@ -45,6 +50,19 @@ final class PollService
 
     /** @var array<string, int> per-request ensure memo keyed (owner, hash) */
     private array $ensured = [];
+
+    /**
+     * @param \Closure|null $wireDate the GMT→wire-ISO date projection,
+     *                                injected from the composition root
+     *                                (Api\Presenter\WireDates::fromGmt there;
+     *                                the domain imports no Api class). Null —
+     *                                the purge-only companions' default —
+     *                                passes GMT through untouched; every
+     *                                projection site injects the real one.
+     */
+    public function __construct(private readonly ?\Closure $wireDate = null)
+    {
+    }
 
     /**
      * Returns the poll instance id for the owner+shape pair, creating it
@@ -273,7 +291,7 @@ final class PollService
             $pollId,
             (string) $poll->question,
             $this->isMultiple($poll),
-            WireDates::fromGmt((string) ($poll->ends_at ?? '')),
+            ($this->wireDate ?? static fn (string $gmt): string => $gmt)((string) ($poll->ends_at ?? '')),
             $this->isClosed($poll),
             $voterCount,
             array_map(

@@ -28,7 +28,9 @@ final class PollServiceTest extends TestCase
     {
         global $wpdb;
         $wpdb = new \wpdb();
-        $this->service = new PollService();
+        // The identity projection: these tests read GMT in, GMT out — the
+        // wire ISO shape is the injected presenter closure's business.
+        $this->service = new PollService(static fn (string $gmt): string => $gmt);
     }
 
     protected function tearDown(): void

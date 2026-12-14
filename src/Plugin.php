@@ -28,6 +28,7 @@ use Aiya\Core\Api\Presenter\FilePresenter;
 use Aiya\Core\Api\Presenter\PostCardPresenter;
 use Aiya\Core\Api\Presenter\RefPresenter;
 use Aiya\Core\Api\Presenter\PostPresenter;
+use Aiya\Core\Api\Presenter\WireDates;
 use Aiya\Core\Api\Rest\RestController;
 use Aiya\Core\Api\Rest\TelegramWebhookController;
 use Aiya\Core\Contracts\Module;
@@ -236,7 +237,7 @@ final class Plugin
             static fn (int $postId): string => $postCards->render($postId),
             new DiscussionService()
         );
-        $this->addModule(new BuiltinShortcodes(static fn (array $attrs): string => $refPresenter->render($attrs), new PollService()));
+        $this->addModule(new BuiltinShortcodes(static fn (array $attrs): string => $refPresenter->render($attrs), new PollService(static fn (string $gmt): string => WireDates::fromGmt($gmt))));
 
         // File downloads: the domain registers the adapters it ships and the
         // settings page they hang off, the OpenList module adds its own
@@ -364,7 +365,7 @@ final class Plugin
     public static function accountDeletionExecutor(): \Aiya\Core\Runtime\AccountDeletionExecutor
     {
         return new \Aiya\Core\Runtime\AccountDeletionExecutor([
-            static fn (int $id): bool => (new \Aiya\Core\Domain\Poll\PollService())->deleteAccountData($id),
+            static fn (int $id): bool => (new PollService(static fn (string $gmt): string => WireDates::fromGmt($gmt)))->deleteAccountData($id),
             static fn (int $id): bool => (new DiscussionService())->deleteAccountData($id, \Aiya\Core\Domain\Identity\AccountDeletionService::REASSIGN_USER_ID),
             static fn (int $id): bool => \Aiya\Core\Domain\Content\CommentAnonymizer::forUser($id),
             static fn (int $id): bool => \Aiya\Core\Domain\Identity\AccountDeletionService::deleteAccountData($id),

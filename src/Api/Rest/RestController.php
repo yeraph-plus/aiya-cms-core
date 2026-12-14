@@ -18,6 +18,7 @@ use Aiya\Core\Api\Presenter\MembershipPresenter;
 use Aiya\Core\Api\Presenter\UploadPresenter;
 use Aiya\Core\Api\Presenter\UserPresenter;
 use Aiya\Core\Api\Presenter\DiscussionPresenter;
+use Aiya\Core\Api\Presenter\WireDates;
 use Aiya\Core\Contracts\Module;
 use Aiya\Core\Domain\Content\ContentQuery;
 use Aiya\Core\Domain\Content\CommentQuery;
@@ -170,7 +171,7 @@ final class RestController implements Module
             $discussionLikes = new DiscussionLikeService();
             $threads = new DiscussionService($discussionLikes);
             (new DiscussionController($threads, new DiscussionPresenter($smiliesRenderer, $threads, $discussionLikes, $mentions), $discussionLikes, new RateLimiter()))->registerRoutes();
-            (new PollController(new PollService(), new RateLimiter()))->registerRoutes();
+            (new PollController(new PollService(static fn (string $gmt): string => WireDates::fromGmt($gmt)), new RateLimiter()))->registerRoutes();
 
             (new FileServeController($this->files, $this->downloads, new FilePresenter(), new RateLimiter()))->registerRoutes();
         });

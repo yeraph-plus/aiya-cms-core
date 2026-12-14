@@ -64,7 +64,7 @@ final class PollControllerTest extends TestCase
 
     private function controller(): PollController
     {
-        return new PollController(new PollService(), new RateLimiter());
+        return new PollController(new PollService(static fn (string $gmt): string => $gmt), new RateLimiter());
     }
 
     /** @param array<string, mixed> $params */
