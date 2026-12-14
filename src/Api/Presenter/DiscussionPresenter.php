@@ -250,13 +250,18 @@ final class DiscussionPresenter
      * never ride a shortcode's own output; the ref part's enclosed content
      * is ignored anyway, so the two passes cannot nest. The poll part reads
      * the render scope to anchor its lazy instance, so a thread body's
-     * shortcodes run inside the thread's owner context ($threadId 0 — the
-     * reply path — renders poll parts as nothing: a reply's poll has no
-     * thread to belong to in the current projection, and the part degrades
-     * to nothing rather than an ownerless instance). */
+     * shortcodes run inside the thread's owner context — but only when
+     * there is one: the reply path ($threadId 0) opens no scope at all,
+     * so a reply's poll degrades to nothing (0.139.1 — the wrapper used
+     * to open a scope with owner id 0 and lazily create an ownerless
+     * instance that no render could reach and no purge would collect). */
     private function bodyHtml(string $raw, int $threadId = 0): string
     {
         $mentioned = $this->mentions?->linkify($this->smilies->render($raw)) ?? $this->smilies->render($raw);
+
+        if ($threadId <= 0) {
+            return do_shortcode($mentioned);
+        }
 
         return PollRenderScope::run('thread', $threadId, fn (): string => do_shortcode($mentioned));
     }

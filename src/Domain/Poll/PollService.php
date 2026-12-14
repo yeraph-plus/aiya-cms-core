@@ -435,16 +435,38 @@ final class PollService
      * One materialized counter step inside the caller's transaction; a
      * missing option row (purged mid-flight) fails the vote rather than
      * committing a ballot pointing at nothing.
+     *
+     * The down-step carries `vote_count > 0` in the WHERE: a counter that
+     * already sits at zero (the concurrent same-user withdraw race — the
+     * other transaction's step landed first) reads as changed-rows 0, and
+     * the fallback probe tells the two zero-affected cases apart. A
+     * counter at zero with the row alive is an accepted no-op; the row
+     * gone is a failure (0.139.1 — the bare UPDATE turned the no-op into
+     * a spurious aiya_db_error rollback).
      */
     private function stepCount(int $optionId, int $delta): bool
     {
         global $wpdb;
         /** @var \wpdb $wpdb */
-        $sql = $delta >= 0
-            ? $wpdb->prepare('UPDATE %i SET vote_count = vote_count + %d WHERE id = %d', $this->optionsTable(), $delta, $optionId)
-            : $wpdb->prepare('UPDATE %i SET vote_count = GREATEST(vote_count - %d, 0) WHERE id = %d', $this->optionsTable(), -$delta, $optionId);
+        if ($delta >= 0) {
+            $sql = $wpdb->prepare('UPDATE %i SET vote_count = vote_count + %d WHERE id = %d', $this->optionsTable(), $delta, $optionId);
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- statement prepared above
+            return is_string($sql) && (int) $wpdb->query($sql) >= 1;
+        }
+
+        $sql = $wpdb->prepare('UPDATE %i SET vote_count = vote_count - %d WHERE id = %d AND vote_count > 0', $this->optionsTable(), -$delta, $optionId);
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- statement prepared above
-        return is_string($sql) && (int) $wpdb->query($sql) >= 1;
+        if (!is_string($sql)) {
+            return false;
+        }
+        if ((int) $wpdb->query($sql) >= 1) {
+            return true;
+        }
+
+        // Affected 0: the counter sat at 0 (accept) or the row is gone (fail).
+        $row = $wpdb->get_row($wpdb->prepare('SELECT id FROM %i WHERE id = %d', $this->optionsTable(), $optionId));
+
+        return $row !== null;
     }
 
     /** @param object{id:int, question:string, multiple:int, ends_at:?string} $poll */

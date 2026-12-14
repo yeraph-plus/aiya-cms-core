@@ -1999,9 +1999,11 @@ if (!class_exists('wpdb')) {
             }
 
             // The poll counter's atomic step pair (the vote service issues
-            // them inside its transaction; GREATEST floors at zero the way
-            // MySQL would), and the account-deletion recount that derives
-            // the count from the surviving ballots.
+            // them inside its transaction; the down-step's `vote_count > 0`
+            // gate means a counter already at zero changes nothing —
+            // changed-rows semantics, the way MySQL would), and the
+            // account-deletion recount that derives the count from the
+            // surviving ballots.
             if (preg_match('/^UPDATE (\S+) SET vote_count = vote_count \+ (\d+) WHERE id = (\d+)$/', $sql, $bump) === 1) {
                 foreach ($this->aiya_test_rows[$bump[1]] ?? [] as $index => $row) {
                     if ((int) ($row['id'] ?? 0) !== (int) $bump[3]) {
@@ -2015,12 +2017,15 @@ if (!class_exists('wpdb')) {
 
                 return 0;
             }
-            if (preg_match('/^UPDATE (\S+) SET vote_count = GREATEST\(vote_count - (\d+), 0\) WHERE id = (\d+)$/', $sql, $drop) === 1) {
+            if (preg_match('/^UPDATE (\S+) SET vote_count = vote_count - (\d+) WHERE id = (\d+) AND vote_count > 0$/', $sql, $drop) === 1) {
                 foreach ($this->aiya_test_rows[$drop[1]] ?? [] as $index => $row) {
                     if ((int) ($row['id'] ?? 0) !== (int) $drop[3]) {
                         continue;
                     }
-                    $this->aiya_test_rows[$drop[1]][$index]['vote_count'] = max(0, (int) ($row['vote_count'] ?? 0) - (int) $drop[2]);
+                    if ((int) ($row['vote_count'] ?? 0) <= 0) {
+                        return 0; // matched but unchanged: the changed-rows contract
+                    }
+                    $this->aiya_test_rows[$drop[1]][$index]['vote_count'] = (int) $row['vote_count'] - (int) $drop[2];
                     $this->rows_affected = 1;
 
                     return 1;

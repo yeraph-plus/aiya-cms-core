@@ -214,6 +214,27 @@ final class PollServiceTest extends TestCase
         self::assertSame([0, 0, 0], array_map(static fn (array $option): int => $option['votes'], $withdrawn->options));
     }
 
+    public function testAChangeVoteSurvivesACounterAlreadyAtZero(): void
+    {
+        global $wpdb;
+        $service = $this->seededPoll();
+
+        // The concurrent same-user vote race's residue: this viewer's ballot
+        // row survives, but the paired counter step already landed on the
+        // other transaction (the option count sits at 0). The down-step is
+        // a matched-but-unchanged no-op, not a database failure (0.139.1).
+        $wpdb->aiya_test_rows['wp_aiya_poll_votes'] = [
+            ['id' => 1, 'poll_id' => 1, 'option_id' => 1, 'user_id' => 7, 'created_at' => '2026-01-02 00:00:00'],
+        ];
+
+        $result = $service->vote(1, 7, [2]);
+
+        self::assertInstanceOf(PollResult::class, $result);
+        self::assertSame([2], $result->viewerOptions);
+        self::assertSame([0, 1, 0], array_map(static fn (array $option): int => $option['votes'], $result->options));
+        self::assertCount(1, $this->rows()['wp_aiya_poll_votes'], 'the replaced ballot is the only survivor');
+    }
+
     public function testClosedPollRefusesBallotsButStillReads(): void
     {
         $service = $this->seededPoll(false, '2000-01-01 00:00:00');

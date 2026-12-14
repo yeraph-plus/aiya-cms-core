@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Aiya\Core\Tests\Unit;
 
+use Aiya\Core\Domain\Poll\PollRenderScope;
+use Aiya\Core\Domain\Poll\PollService;
 use Aiya\Core\Domain\Shortcodes\BuiltinShortcodes;
 use Aiya\Core\Domain\Shortcodes\ShortcodeType;
 use PHPUnit\Framework\TestCase;
@@ -186,5 +188,50 @@ b[/list]', $list->build(['content' => "a\nb", 'order' => true]));
             $internal->build(['content' => '来源：https://example.com']),
             'the stored markup carries no attributes'
         );
+    }
+
+    // ------------------------------------------------------------------ poll
+
+    /** Builds the poll part over the real store and a fresh fake wpdb. */
+    private function pollRender(): \Closure
+    {
+        global $wpdb;
+        $wpdb = new \wpdb();
+
+        $render = (new BuiltinShortcodes(null, new PollService()))->registerParts([])['poll']->render;
+        self::assertNotNull($render, 'an injected store means a rendered part, not a declaration');
+
+        return $render;
+    }
+
+    public function testThePollPartAnchorsARealScopeAndEmitsTheMarker(): void
+    {
+        $render = $this->pollRender();
+
+        $marker = PollRenderScope::run('post', 5, fn (): string => $render(['question' => 'Q'], "Alpha\nBeta"));
+
+        self::assertSame("<aiya-poll data-poll-id=\"1\"></aiya-poll>\n", $marker);
+        global $wpdb;
+        self::assertCount(1, $wpdb->aiya_test_rows['wp_aiya_polls'], 'the lazy instance exists for the owning post');
+        self::assertCount(2, $wpdb->aiya_test_rows['wp_aiya_poll_options']);
+        self::assertSame('post', $wpdb->aiya_test_rows['wp_aiya_polls'][0]['owner_type']);
+    }
+
+    public function testThePollPartRendersNothingForADegenerateOwnerScope(): void
+    {
+        $render = $this->pollRender();
+
+        // The reply-path shape (0.139.1): a scope whose owner id is 0 is
+        // no owner — the part renders nothing and lazily creates nothing.
+        $rendered = PollRenderScope::run('thread', 0, fn (): string => $render(['question' => 'Q'], "Alpha\nBeta"));
+
+        self::assertSame('', $rendered);
+        global $wpdb;
+        self::assertSame([], $wpdb->aiya_test_rows['wp_aiya_polls'] ?? [], 'no ownerless instance rides out of a reply render');
+    }
+
+    protected function tearDown(): void
+    {
+        unset($GLOBALS['wpdb']);
     }
 }

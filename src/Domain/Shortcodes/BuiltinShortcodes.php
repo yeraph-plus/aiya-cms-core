@@ -277,7 +277,10 @@ final class BuiltinShortcodes implements Module
         }
 
         $scope = PollRenderScope::current();
-        if ($scope === null) {
+        if ($scope === null || $scope['id'] <= 0) {
+            // No scope at all, or a degenerate one (0.139.1: an id-0 scope
+            // would anchor an ownerless instance no render could reach and
+            // no purge would collect — the owner pair must be a real one).
             return '';
         }
 
