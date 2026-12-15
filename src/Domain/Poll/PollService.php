@@ -473,10 +473,10 @@ final class PollService
         }
 
         $sql = $wpdb->prepare('UPDATE %i SET vote_count = vote_count - %d WHERE id = %d AND vote_count > 0', $this->optionsTable(), -$delta, $optionId);
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- statement prepared above
         if (!is_string($sql)) {
             return false;
         }
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- statement prepared above
         if ((int) $wpdb->query($sql) >= 1) {
             return true;
         }
